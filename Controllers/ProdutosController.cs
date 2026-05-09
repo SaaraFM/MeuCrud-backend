@@ -19,17 +19,23 @@ public class ProdutosController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Produto>>> GetProdutos()
     {
-        var produtos = await _context.Produtos.ToListAsync();
+        var produtos = await _context.Produtos
+            .Include(p => p.Categoria)
+            .ToListAsync();
+
         return Ok(produtos);
     }
 
     [HttpGet("{id}")]
     public async Task<ActionResult<Produto>> GetProduto(int id)
     {
-        var produto = await _context.Produtos.FindAsync(id);
+        var produto = await _context.Produtos
+            .Include(p => p.Categoria)
+            .Include(p => p.DetalheProduto)
+            .FirstOrDefaultAsync(p => p.Id == id);
 
         if (produto == null)
-            return NotFound(new { mensagem = $"Produto com ID {id} não encontrado." });
+            return NotFound(new { mensagem = $"Produto com ID {id} nao encontrado." });
 
         return Ok(produto);
     }
@@ -49,17 +55,18 @@ public class ProdutosController : ControllerBase
     public async Task<IActionResult> PutProduto(int id, Produto produto)
     {
         if (id != produto.Id)
-            return BadRequest(new { mensagem = "O ID da URL não corresponde ao ID do produto no body." });
+            return BadRequest(new { mensagem = "O ID da URL nao corresponde ao ID do produto no body." });
 
         var produtoExistente = await _context.Produtos.FindAsync(id);
 
         if (produtoExistente == null)
-            return NotFound(new { mensagem = $"Produto com ID {id} não encontrado." });
+            return NotFound(new { mensagem = $"Produto com ID {id} nao encontrado." });
 
         produtoExistente.Nome = produto.Nome;
         produtoExistente.Descricao = produto.Descricao;
         produtoExistente.Preco = produto.Preco;
         produtoExistente.Quantidade = produto.Quantidade;
+        produtoExistente.CategoriaId = produto.CategoriaId;
 
         await _context.SaveChangesAsync();
 
@@ -72,7 +79,7 @@ public class ProdutosController : ControllerBase
         var produto = await _context.Produtos.FindAsync(id);
 
         if (produto == null)
-            return NotFound(new { mensagem = $"Produto com ID {id} não encontrado." });
+            return NotFound(new { mensagem = $"Produto com ID {id} nao encontrado." });
 
         _context.Produtos.Remove(produto);
         await _context.SaveChangesAsync();

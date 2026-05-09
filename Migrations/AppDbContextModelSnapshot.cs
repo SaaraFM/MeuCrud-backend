@@ -22,6 +22,57 @@ namespace MeuCrud.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("MeuCrud.Api.Models.Categoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descricao")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categorias");
+                });
+
+            modelBuilder.Entity("MeuCrud.Api.Models.DetalheProduto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Especificacoes")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Garantia")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PaisDeOrigem")
+                        .HasColumnType("text");
+
+                    b.Property<double?>("PesoGramas")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("ProdutoId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProdutoId")
+                        .IsUnique();
+
+                    b.ToTable("DetalhesProduto");
+                });
+
             modelBuilder.Entity("MeuCrud.Api.Models.Produto", b =>
                 {
                     b.Property<int>("Id")
@@ -29,6 +80,9 @@ namespace MeuCrud.Api.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("DataCriacao")
                         .HasColumnType("timestamp with time zone");
@@ -48,7 +102,41 @@ namespace MeuCrud.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoriaId");
+
                     b.ToTable("Produtos");
+                });
+
+            modelBuilder.Entity("MeuCrud.Api.Models.DetalheProduto", b =>
+                {
+                    b.HasOne("MeuCrud.Api.Models.Produto", "Produto")
+                        .WithOne("DetalheProduto")
+                        .HasForeignKey("MeuCrud.Api.Models.DetalheProduto", "ProdutoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Produto");
+                });
+
+            modelBuilder.Entity("MeuCrud.Api.Models.Produto", b =>
+                {
+                    b.HasOne("MeuCrud.Api.Models.Categoria", "Categoria")
+                        .WithMany("Produtos")
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
+                });
+
+            modelBuilder.Entity("MeuCrud.Api.Models.Categoria", b =>
+                {
+                    b.Navigation("Produtos");
+                });
+
+            modelBuilder.Entity("MeuCrud.Api.Models.Produto", b =>
+                {
+                    b.Navigation("DetalheProduto");
                 });
 #pragma warning restore 612, 618
         }

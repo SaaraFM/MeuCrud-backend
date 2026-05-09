@@ -8,4 +8,9 @@ public class Produto
     public decimal Preco { get; set; }
     public int Quantidade { get; set; }
     public DateTime DataCriacao { get; set; } = DateTime.UtcNow;
+
+    public int CategoriaId { get; set; }
+    public Categoria? Categoria { get; set; }
+
+    public DetalheProduto? DetalheProduto { get; set; }
 }
